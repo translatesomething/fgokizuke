@@ -1,0 +1,11 @@
+{
+  "name": "fgo-bond-ce",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test",
+    "data": "node scripts/build-data.mjs",
+    "serve": "node scripts/serve.mjs"
+  }
+}

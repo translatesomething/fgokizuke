@@ -186,6 +186,7 @@ Những chỗ dễ sai, đã kiểm chứng ngày 2026-12-28:
 
 - **Servant:** lấy `type` là `normal` hoặc `heroine` và `collectionNo > 0`. Bốn mục có `collectionNo = 0` không phải servant người chơi sở hữu.
 - **Trait theo dạng:** lấy từ `ascensionAdd.individuality.ascension` và `.costume`; đây là bộ trait **thay thế**, không phải cộng thêm. Nếu trống thì dùng `traits`. Costume có danh sách trait trống thì bỏ qua (ví dụ costume của デメテル). Khóa `0` là ascension 1 trong game.
+- **Thuộc tính theo dạng:** nếu `ascensionAdd.attribute` có giá trị cho dạng đó thì nó thay thuộc tính trong danh sách trait. Danh sách trait vẫn ghi thuộc tính gốc, nên bỏ bước này sẽ sai ở デメテル, ひびき＆千鍵, 久遠寺有珠 và Ｕ－オルガマリー.
 - **Trait thêm:** phải cộng `traitAdd` đang hiệu lực, `eventId = 0`, đúng `limitCount` (-1 là mọi dạng). Thiếu bước này thì CE "Kemono" (số 1949) bị thiếu khoảng 20 servant; con số đúng là 62 (chỉ tính `collectionNo > 0`). Phải cộng cho cả servant chỉ có một dạng. Mục có `condType` khác `none` thì bỏ qua, chỉ báo khi trait đó liên quan tới một CE bond.
 - **Điều kiện CE:** nếu `overWriteTvalsList` có dữ liệu thì đó là HOẶC giữa các nhóm, VÀ trong từng nhóm. Nếu không thì `functvals` là HOẶC. Cả hai trống là áp dụng cho tất cả.
 - **Giá trị CE:** lấy skill bản MLB (`condLimitCount` cao nhất). `RateCount` chia 10 ra %. `AddCount` là cộng thẳng. Giá trị khi là support nằm ở `followerVals`, nếu không có thì bằng giá trị thường.
@@ -194,8 +195,7 @@ Những chỗ dễ sai, đã kiểm chứng ngày 2026-12-28:
 
 Đối chiếu với appmedia: 475/479 mục trùng kết quả 13 CE 20%. Với servant từ số 370 trở đi chỉ so gần đúng, vì hai bên đánh số lệch nhau. Bốn mục lệch:
 - Hai mục Olga Marie: appmedia tách thành hai, Atlas để một servant nhiều dạng. Không phải lỗi.
-- デメテル: appmedia ghi khớp CE "Sao hoặc Ác" ở ascension 3, Atlas không có trait đó. Bản đầu theo Atlas.
-- シリウス: chưa tìm được servant tương ứng trong Atlas. Cần soát khi làm.
+- デメテル và シリウス (dạng ascension 3 của ひびき＆千鍵, số 416): appmedia đúng. Cả hai thành thuộc tính Sao ở ascension 3, nằm ở field `ascensionAdd.attribute`.
 
 Cần có một file sửa tay nhỏ để ghi đè trait khi Atlas sai. [Đề xuất]
 
