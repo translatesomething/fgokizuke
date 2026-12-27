@@ -52,6 +52,7 @@ button, select, input { font: inherit; color: inherit; min-height: 40px; }
 button { cursor: pointer; background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 6px 12px; }
 button:disabled { opacity: .45; cursor: default; }
 @media (hover: hover) { button:not(:disabled, .quiet, .remove, .who, .bond-head):hover { border-color: var(--own); } }
+[tabindex="-1"]:focus { outline: none; }
 :focus-visible { outline: 3px solid var(--own); outline-offset: 2px; }
 .quiet { background: none; border-color: transparent; color: var(--own); text-decoration: underline; text-underline-offset: 3px; }
 

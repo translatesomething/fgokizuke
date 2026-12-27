@@ -233,8 +233,14 @@ function toOption(ctx, id, found) {
   };
 }
 
+// Unrounded bond of a row, on the same scale as rawBond.
+const rawOfRow = (ctx, member, row) => (member.receives
+  ? ctx.input.base * member.weight * (1000 + row.pct + ctx.bonus) + row.parts.reduce((sum, p) => sum + (p.flat ?? 0), 0) * 100000
+  : 0);
+
 // Every support worth listing, given the CEs the team already wears. Supports that give every
 // servant the same percentages are the same advice, so only the first of them is kept.
+// Ranking uses the unrounded `raw` values: rounding could put a worse support on top.
 function supportRows(ctx, own, slots) {
   const useful = ctx.supportPool
     .filter(ce => ctx.members.some(m => m.receives && m.forms.some(f => applies(ce, f))))
@@ -246,15 +252,20 @@ function supportRows(ctx, own, slots) {
   for (const support of choices) {
     const rows = rowsFor(ctx, own, support);
     const key = String(rows.map(r => r.pct));
-    if (!distinct.has(key)) distinct.set(key, { support, targetPct: null, total: totalOf(rows), rows });
+    if (!distinct.has(key)) {
+      distinct.set(key, { support, rows, raw: rows.map((r, i) => rawOfRow(ctx, ctx.members[i], r)) });
+    }
   }
   return [...distinct.values()];
 }
 
+const sumOf = list => list.reduce((a, b) => a + b, 0);
+
 function rankFor(rows, target) {
   const pctOf = row => (target === null ? null : row.rows.find(r => r.no === target).pct);
-  return rows.map(row => ({ ...row, targetPct: pctOf(row) }))
-    .sort((a, b) => b.targetPct - a.targetPct || b.total - a.total || compareLists(a.support, b.support));
+  return [...rows]
+    .sort((a, b) => pctOf(b) - pctOf(a) || sumOf(b.raw) - sumOf(a.raw) || compareLists(a.support, b.support))
+    .map(row => ({ support: row.support, targetPct: pctOf(row), total: totalOf(row.rows), rows: row.rows }));
 }
 
 export function supportTable(input, data, own, target, size = 5) {
@@ -272,9 +283,9 @@ export function bestSupportPerServant(input, data, own) {
 
 // The best option's own CEs, with the support chosen for the starred servants instead.
 function starSupport(ctx, total) {
-  const starBond = row => row.rows.reduce((sum, r, i) => sum + (starred(ctx.members[i]) ? r.bond : 0), 0);
+  const starBond = row => sumOf(row.raw.filter((_, i) => starred(ctx.members[i])));
   const [top] = supportRows(ctx, total.own, ctx.supportSlots)
-    .sort((a, b) => starBond(b) - starBond(a) || b.total - a.total || compareLists(a.support, b.support));
+    .sort((a, b) => starBond(b) - starBond(a) || sumOf(b.raw) - sumOf(a.raw) || compareLists(a.support, b.support));
   return { ...total, support: ctx.input.support.pinned || !top ? total.support : top.support };
 }
 

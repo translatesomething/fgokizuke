@@ -96,6 +96,19 @@ test('best support for each servant', () => {
   assert.equal(bestSupportPerServant(capped, mini, ownOf(byId(capped, 'total'))).some(x => x.no === 23), false);
 });
 
+test('supports are ranked on unrounded bond', () => {
+  // The two starred servants earn exactly as much either way; rounding alone made 910+2509 look 1 point better.
+  const data = JSON.parse(readFileSync(new URL('../site/data/data.json', import.meta.url), 'utf8'));
+  const team = [119, 280, 20, 442, 283].map((no, i) => member(no, i < 2, { grand: i === 0, star: i < 2 }));
+  const input = riderTeam({ team });
+  const o = solve(input, data).options.find(x => x.ids.includes('starSupport'));
+  assert.deepEqual([o.support, o.total], [[330, 910], 42039]);
+
+  const other = riderTeam({ team: [3, 245, 465, 2, 402].map((no, i) => member(no, i < 2, { grand: i === 0 })) });
+  const [total] = solve(other, data).options;
+  assert.deepEqual(supportTable(other, data, ownOf(total), null).pairs[0].support, total.support);
+});
+
 test('the largest case is fast', () => {
   const data = JSON.parse(readFileSync(new URL('../site/data/data.json', import.meta.url), 'utf8'));
   const varied = data.servants.filter(s => new Set(s.forms.map(f => f.hits.join())).size > 1)

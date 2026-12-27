@@ -46,7 +46,7 @@ const numberField = (action, label, value) =>
 export function renderHeader({ lang }, data) {
   const other = lang === 'ja' ? ['en', 'EN', 'English'] : ['ja', '日本語', '日本語'];
   const date = data ? `<p class="date">${t(lang, 'dataDate', { date: esc(data.generatedAt.slice(0, 10)) })}</p>` : '';
-  return `<h1>${t(lang, 'title')}</h1>${date}<button type="button" class="quiet" data-action="setLang" data-lang="${other[0]}" lang="${other[0]}" aria-label="${other[2]}">${other[1]}</button>`;
+  return `<h1>${t(lang, 'title')}</h1>${date}<button type="button" class="quiet" data-focus="lang" data-action="setLang" data-lang="${other[0]}" lang="${other[0]}" aria-label="${other[2]}">${other[1]}</button>`;
 }
 
 export function renderFooter({ lang }) {
@@ -189,7 +189,8 @@ function bondRow(row, scale, vm) {
   return `<li class="bond"><button type="button" class="bond-head" data-action="toggleParts" data-no="${row.no}" aria-expanded="${open}">${picture(servantOf(data, row.no), 'servant')}<span class="bond-name">${name}${star}${hint ? `<span class="hint">${hint}</span>` : ''}</span><span class="bond-pct">${bonus(row.pct)}</span><span class="bond-value">${number(row.bond)}</span><span class="bar" aria-hidden="true">${bar}</span></button>${detail}</li>`;
 }
 
-function supportButton(row, targetNo, vm) {
+// `place` tells apart the same CEs listed in different spots (see `signature` in app.js).
+function supportButton(row, targetNo, vm, place) {
   const { state, data } = vm;
   const { lang } = state;
   const ces = row.support.map(no => {
@@ -199,7 +200,7 @@ function supportButton(row, targetNo, vm) {
   const target = targetNo === null ? '' :
     `<span class="pair-target">${esc(teamName(targetNo, state, data))} <b>${bonus(row.rows.find(r => r.no === targetNo).pct)}</b></span>`;
   const chosen = String(state.pinned) === String(row.support);
-  return `<button type="button" class="pair" data-action="pinSupport" data-ces="${row.support}" ${pressed(chosen)}><span class="pair-ces">${ces}</span><span class="pair-result">${target}<span class="pair-total"><b>${number(row.total)}</b> ${t(lang, 'bondUnit')}</span></span></button>`;
+  return `<button type="button" class="pair" data-focus="${place}-${row.support}" data-action="pinSupport" data-ces="${row.support}" ${pressed(chosen)}><span class="pair-ces">${ces}</span><span class="pair-result">${target}<span class="pair-total"><b>${number(row.total)}</b> ${t(lang, 'bondUnit')}</span></span></button>`;
 }
 
 function supportSection(vm) {
@@ -207,12 +208,12 @@ function supportSection(vm) {
   const { lang } = state;
   const people = state.slots.filter(s => s?.receives).map(s => [s.no, teamName(s.no, state, data)]);
   const single = table.single
-    ? `<h4>${t(lang, 'ifSingle')}</h4>${supportButton(table.single, target, vm)}` : '';
+    ? `<h4>${t(lang, 'ifSingle')}</h4>${supportButton(table.single, target, vm, 'single')}` : '';
   const each = perServant
-    ? `<ul class="each">${perServant.map(({ no, row }) => `<li data-per="${no}">${supportButton(row, no, vm)}</li>`).join('')}</ul>` : '';
+    ? `<ul class="each">${perServant.map(({ no, row }) => `<li data-per="${no}">${supportButton(row, no, vm, `for-${no}`)}</li>`).join('')}</ul>` : '';
   return `<section class="advice" data-part="table"><div class="advice-head"><h2>${t(lang, 'tableTitle')}</h2>${select('setTarget', t(lang, 'prioritize'), [['', t(lang, 'wholeTeam')], ...people], target ?? '')}</div>
 <p class="note">${t(lang, 'tableHint')}</p>
-<ol class="pairs">${table.pairs.map(row => `<li>${supportButton(row, target, vm)}</li>`).join('')}</ol>${single}
+<ol class="pairs">${table.pairs.map(row => `<li>${supportButton(row, target, vm, 'row')}</li>`).join('')}</ol>${single}
 <button type="button" class="quiet" data-action="togglePerServant" aria-expanded="${Boolean(perServant)}">${t(lang, 'perServant')}</button>${each}</section>`;
 }
 
@@ -306,7 +307,7 @@ export function renderSupportPicker(state, data) {
   };
   const button = ce => {
     const full = slots > 1 && worn.length >= slots && !worn.includes(ce.no);
-    return ceButton(ce, 'sup', `data-action="pinSupport" data-ces="${after(ce.no)}" ${pressed(worn.includes(ce.no))}${full ? ' disabled' : ''}`, lang);
+    return ceButton(ce, 'sup', `data-focus="ce-${ce.no}" data-action="pinSupport" data-ces="${after(ce.no)}" ${pressed(worn.includes(ce.no))}${full ? ' disabled' : ''}`, lang);
   };
   return `${dialogHead(t(lang, 'supportPickerTitle'), lang)}<p class="note">${t(lang, 'supportPickerHint', { n: slots })}</p>
 <p class="choices"><button type="button" class="flag" data-action="pinSupport" data-ces="auto" ${pressed(pinned === null)}>${t(lang, 'letToolChoose')}</button><button type="button" class="flag" data-action="pinSupport" data-ces="" ${pressed(pinned?.length === 0)}>${t(lang, 'supportNone')}</button></p>

@@ -30,10 +30,11 @@ export function defaultState(browserLang) {
   };
 }
 
-function readNumber(value, max, fallback) {
-  if (typeof value !== 'number' && (typeof value !== 'string' || !value.trim())) return fallback;
-  const n = Number(value);
-  return Number.isFinite(n) && n >= 0 ? Math.min(Math.floor(n), max) : fallback;
+// Plain digits only, including the full-width ones a Japanese keyboard types.
+function readNumber(value, min, max, fallback) {
+  const text = String(value).normalize('NFKC').trim();
+  const n = /^\d+(\.\d+)?$/.test(text) ? Math.floor(Number(text)) : NaN;
+  return n >= min ? Math.min(n, max) : fallback;
 }
 
 function readPinned(state, ces, data) {
@@ -76,8 +77,8 @@ function toggleCe(state, no, data) {
 function apply(state, action, data) {
   switch (action.type) {
     case 'setQuest': return isQuest(action.questId) ? { ...state, questId: action.questId } : state;
-    case 'setFreeBond': return { ...state, freeBond: readNumber(action.value, MAX_BOND, state.freeBond) };
-    case 'setCostCap': return { ...state, costCap: readNumber(action.value, MAX_COST, state.costCap) };
+    case 'setFreeBond': return { ...state, freeBond: readNumber(action.value, 1, MAX_BOND, state.freeBond) };
+    case 'setCostCap': return { ...state, costCap: readNumber(action.value, 0, MAX_COST, state.costCap) };
     case 'putServant': return putServant(state, action, data);
     case 'clearSlot': return { ...state, slots: withOneGrand(state.slots.map((s, i) => (i === action.index ? null : s))) };
     case 'toggle': return toggleFlag(state, action);
@@ -160,8 +161,8 @@ export function load(storage, data, browserLang) {
   const known = (list, group) => (Array.isArray(list) ? cesIn(data, group).filter(no => list.includes(no)) : []);
   const next = {
     questId: isQuest(saved.questId) ? saved.questId : state.questId,
-    freeBond: readNumber(saved.freeBond, MAX_BOND, state.freeBond),
-    costCap: readNumber(saved.costCap, MAX_COST, state.costCap),
+    freeBond: readNumber(saved.freeBond, 1, MAX_BOND, state.freeBond),
+    costCap: readNumber(saved.costCap, 0, MAX_COST, state.costCap),
     slots: readSlots(saved.slots, data),
     supportFront: flag('supportFront'),
     supportGrand: flag('supportGrand'),

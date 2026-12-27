@@ -14,6 +14,7 @@ Cần Node.js 20 trở lên, không phải cài thêm gói nào.
 ```
 npm run serve   # mở http://localhost:8080
 npm test        # chạy test
+npm run check-page   # kiểm tra trang trong Chrome hoặc Edge thật (chuột, bàn phím, tải lỗi)
 npm run data    # tải lại dữ liệu từ Atlas Academy (khoảng 92 MB) và ghi site/data/data.json
 ```
 

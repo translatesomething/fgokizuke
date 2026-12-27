@@ -19,13 +19,16 @@ const storage = (() => {
 })();
 
 let data = null;
+let loadFailed = false;
 let state = defaultState(navigator.language);
 const view = {
   activeId: 'total', target: null, showPerServant: false, openParts: [],
   dialog: null, index: 0, query: '', cls: null, rarity: null,
 };
 
-const signature = el => JSON.stringify(Object.entries(el.dataset).sort());
+// What a control is, so it can be found again after a redraw. Controls whose other data changes
+// when they are used carry a fixed `data-focus` name.
+const signature = ({ dataset }) => dataset.focus ?? JSON.stringify(Object.entries(dataset).sort());
 
 // Replaces a region but keeps the keyboard where it was. A region whose text field is being
 // typed in is left alone, so the caret (or a half-typed Japanese word) is never disturbed.
@@ -33,12 +36,15 @@ function paint(region, html) {
   const focused = region.contains(document.activeElement) ? document.activeElement : null;
   if (focused?.matches('input')) return;
   region.innerHTML = html;
-  if (focused?.dataset.action) focusOn(region, signature(focused), focused.dataset.action);
+  if (focused) focusOn(region, signature(focused));
 }
 
-function focusOn(region, wanted, action) {
-  const same = [...region.querySelectorAll(`[data-action="${action}"]`)];
-  (same.find(el => signature(el) === wanted) ?? same[0])?.focus({ preventScroll: true });
+// When the control is gone, the region itself takes the focus: guessing a similar button could
+// make the next Enter do something the user did not ask for.
+function focusOn(region, wanted) {
+  const target = [...region.querySelectorAll('[data-action]')].find(el => signature(el) === wanted) ?? region;
+  if (target === region) region.tabIndex = -1;
+  target.focus({ preventScroll: true });
 }
 
 function resultHtml() {
@@ -69,7 +75,10 @@ function draw() {
   document.title = t(state.lang, 'title');
   paint($('header'), renderHeader(state, data));
   paint($('footer'), renderFooter(state));
-  if (!data) return;
+  if (!data) {
+    $('result').innerHTML = loadFailed ? renderLoadError(state.lang) : renderLoading(state.lang);
+    return;
+  }
   paint($('quest'), renderQuestBar(state));
   paint($('team'), renderTeam(state, data));
   paint($('result'), resultHtml());
@@ -78,9 +87,8 @@ function draw() {
 
 function openDialog(kind) {
   view.dialog = kind;
+  view.opener = signature(document.activeElement);
   dialog.innerHTML = DIALOGS[kind]();
-  const opener = document.activeElement;
-  view.opener = opener?.dataset?.action ? [signature(opener), opener.dataset.action] : null;
   dialog.showModal();
   dialog.scrollTop = 0;
   // On a phone this would pop up the keyboard over the list.
@@ -91,7 +99,7 @@ function closeDialog() {
   dialog.close();
   view.dialog = null;
   dialog.innerHTML = '';
-  if (view.opener) focusOn(document, ...view.opener);
+  focusOn($('setup'), view.opener);
 }
 
 // Escape closes the dialog by itself. The event comes late, so by then another dialog may
@@ -115,7 +123,7 @@ const VIEW_ACTIONS = {
   toggleParts: ({ no }) => { view.openParts = toggled(view.openParts, no); },
   filterClass: ({ value }) => { view.cls = value || null; },
   filterRarity: ({ value }) => { view.rarity = value ? Number(value) : null; },
-  retry: () => { start(); },
+  retry: start,
 };
 
 function readAction({ dataset, value }) {
@@ -132,14 +140,26 @@ function run(el) {
     VIEW_ACTIONS[action.type](action);
   } else {
     state = reduce(state, action, data);
-    save(state, storage);
+    // Before the data is here `state` is not the saved one, and saving would wipe the user's team.
+    if (data) save(state, storage);
+    else view.chosenLang = state.lang;
     if (action.type === 'putServant') closeDialog();
   }
   draw();
+  if (action.type === 'clearSlot') document.querySelector(`[data-action="openPicker"][data-index="${action.index}"]`).focus();
 }
 
+// The dialog also receives clicks on its own blank space, so only its rectangle tells what is outside.
+// Both ends of the click must be outside, or selecting text and letting go too far would close it.
+const isOutside = ({ target, clientX: x, clientY: y }) => {
+  const box = dialog.getBoundingClientRect();
+  return target === dialog && (x < box.left || x > box.right || y < box.top || y > box.bottom);
+};
+let pressedOutside = false;
+document.addEventListener('pointerdown', event => { pressedOutside = isOutside(event); });
+
 document.addEventListener('click', event => {
-  if (event.target === dialog) return closeDialog();
+  if (pressedOutside && isOutside(event)) return closeDialog();
   const el = event.target.closest('button[data-action]');
   if (el) run(el);
 });
@@ -166,19 +186,22 @@ document.addEventListener('error', event => {
 }, true);
 
 async function start() {
-  $('result').innerHTML = renderLoading(state.lang);
+  loadFailed = false;
+  draw();
   try {
     const response = await fetch('data/data.json');
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const loaded = await response.json();
     state = load(storage, loaded, navigator.language);
+    if (view.chosenLang) {
+      state = { ...state, lang: view.chosenLang };
+      save(state, storage);
+    }
     data = loaded;
   } catch {
-    $('result').innerHTML = renderLoadError(state.lang);
-    return;
+    loadFailed = true;
   }
   draw();
 }
 
-draw();
 start();

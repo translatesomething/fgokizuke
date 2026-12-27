@@ -134,26 +134,34 @@ test('costume forms count only when allowed', () => {
   assert.equal(ownOf(off).includes(1949), false);
 });
 
+// Every way to equip is tried and compared with what the engine says, for all four options.
 test('matches brute force on random teams', () => {
-  let seed = 12345;
-  const rnd = n => (seed = (seed * 1103515245 + 12345) % 2147483648) % n;
+  let seed = 20261228;
+  const random = () => { // mulberry32
+    seed = (seed + 0x6D2B79F5) | 0;
+    let x = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+  };
+  const rnd = n => Math.floor(random() * n);
   const pick = list => list[rnd(list.length)];
   const subsets = (list, max) => list.reduce((acc, x) => acc.concat(acc.filter(s => s.length < max).map(s => [...s, x])), [[]]);
+  const compare = (a, b) => a.map((x, i) => x - b[i]).find(d => d) ?? 0;
+  const seen = { freeSlot: 0, grandSupport: 0, normal: 0, forms: 0, starSupport: 0, starMax: 0, even: 0, tightCost: 0 };
 
   for (let round = 0; round < 200; round++) {
-    const ces = Array.from({ length: 8 }, (_, i) => {
-      const flat = rnd(6) === 0 ? 50 : 0;
+    const ces = Array.from({ length: 7 }, (_, i) => {
+      const flat = rnd(7) === 0 ? 50 : 0; // CEs with flat points work for everyone, as in the real data
       const own = flat ? 0 : pick([20, 25, 50, 100, 200]);
-      return { no: 100 + i, cost: pick([5, 9, 12]), group: rnd(3) ? 'mana' : 'campaign', all: rnd(3) === 0, own, sup: own && rnd(4) === 0 ? own * 3 : own, flat };
+      return { no: 100 + i, cost: pick([5, 9, 12]), group: rnd(3) ? 'mana' : 'campaign', all: flat > 0 || rnd(3) === 0, own, sup: own && rnd(4) === 0 ? own * 3 : own, flat };
     });
     const conditional = ces.filter(c => !c.all).map(c => c.no);
-    const hits = () => conditional.filter(() => rnd(2));
     const servants = Array.from({ length: 2 + rnd(3) }, (_, i) => ({
       no: i + 1, cost: pick([4, 7, 12, 16]),
-      forms: Array.from({ length: 1 + rnd(2) }, (_, k) => ({ kind: 'ascension', stages: [k + 1], hits: hits() })),
+      forms: Array.from({ length: 1 + rnd(2) }, (_, k) => ({ kind: 'ascension', stages: [k + 1], hits: conditional.filter(() => rnd(2)) })),
     }));
     const grandQuest = rnd(2) === 1;
-    const team = servants.map((s, i) => member(s.no, i < 2, { grand: i === 0, receives: i === 0 || rnd(5) > 0, bond15: rnd(5) === 0 }));
+    const team = servants.map((s, i) => member(s.no, i < 2, { grand: i === 0, receives: i === 0 || rnd(5) > 0, bond15: rnd(5) === 0, star: rnd(2) === 0 }));
     const servantCost = servants.reduce((a, s) => a + s.cost, 0);
     const input = {
       base: 500 + rnd(4000), costCap: servantCost + rnd(50), grandQuest, team, allowCostume: true,
@@ -161,27 +169,68 @@ test('matches brute force on random teams', () => {
     };
     const byNo = new Map(ces.map(c => [c.no, c]));
     const bonus = 250 * team.filter(m => m.bond15).length;
-    const raw = (own, sup) => team.reduce((sum, m, i) => {
-      if (!m.receives) return sum;
+    const receivers = team.map((m, i) => ({ ...m, forms: servants[i].forms })).filter(m => m.receives);
+    // [percentage, unrounded bond] of each receiver in their best form
+    const worth = (own, sup) => receivers.map(m => {
       const w = 100 + (m.front ? 20 : 0) + (input.support.front ? 4 : 0);
-      return sum + Math.max(...servants[i].forms.map(f => {
-        const on = no => byNo.get(no).all || f.hits.includes(no);
-        const pct = own.filter(on).reduce((a, no) => a + byNo.get(no).own, 0) + sup.filter(on).reduce((a, no) => a + byNo.get(no).sup, 0);
-        const flat = [...own, ...sup].filter(on).reduce((a, no) => a + byNo.get(no).flat, 0);
-        return input.base * w * (1000 + pct + bonus) + flat * 100000;
-      }));
-    }, 0);
-    const free = grandQuest ? 1 : 0;
-    const fits = set => {
-      const costs = set.map(no => byNo.get(no).cost).sort((a, b) => b - a).slice(free);
-      return costs.length <= team.length && servantCost + costs.reduce((a, c) => a + c, 0) <= input.costCap;
+      let best = [0, 0];
+      for (const form of m.forms) {
+        let pct = 0;
+        let flat = 0;
+        for (const [set, side] of [[own, 'own'], [sup, 'sup']]) {
+          for (const no of set) {
+            const ce = byNo.get(no);
+            if (ce.all || form.hits.includes(no)) { pct += ce[side]; flat += ce.flat; }
+          }
+        }
+        const raw = input.base * w * (1000 + pct + bonus) + flat * 100000;
+        if (raw > best[1]) best = [pct, raw];
+      }
+      return best;
+    });
+    const sum = (list, keep = () => true) => list.reduce((a, [, raw], i) => (keep(receivers[i]) ? a + raw : a), 0);
+    const hasStar = receivers.some(m => m.star);
+    const score = {
+      total: w => [sum(w)],
+      starMax: w => [sum(w, m => m.star), sum(w)],
+      even: w => [Math.min(...w.map(([pct]) => pct)), sum(w)],
     };
+    score.starSupport = score.starMax;
+    const free = grandQuest ? 1 : 0;
+    const paid = set => set.map(no => byNo.get(no).cost).sort((a, b) => b - a).slice(free);
+    const costOf = set => servantCost + paid(set).reduce((a, c) => a + c, 0);
+    const fits = set => paid(set).length <= team.length && costOf(set) <= input.costCap;
     const owns = subsets(ces.map(c => c.no), team.length + free).filter(fits);
     const sups = subsets(ces.filter(c => c.group === 'mana').map(c => c.no), grandQuest && input.support.grand ? 2 : 1);
-    let expected = 0;
-    for (const a of owns) for (const b of sups) expected = Math.max(expected, raw(a, b));
-    const o = best(input, { servants, ces });
-    assert.equal(fits(ownOf(o)), true, `round ${round}: over cost`);
-    assert.equal(raw(ownOf(o), o.support), expected, `round ${round}`);
+
+    const { options } = solve(input, { servants, ces });
+    const found = id => options.find(o => o.ids.includes(id));
+    const check = (id, ownSets) => {
+      let top = null;
+      let cost = Infinity;
+      for (const a of ownSets) for (const b of sups) {
+        const s = score[id](worth(a, b));
+        const order = top ? compare(s, top) : 1;
+        if (order > 0) cost = Infinity;
+        if (order >= 0) { top = s; cost = Math.min(cost, costOf(a)); }
+      }
+      const o = found(id);
+      assert.equal(fits(ownOf(o)), true, `round ${round}, ${id}: over cost`);
+      assert.deepEqual(score[id](worth(ownOf(o), o.support)), top, `round ${round}, ${id}`);
+      assert.equal(o.cost, cost, `round ${round}, ${id}: a cheaper set is as good`);
+    };
+    check('total', owns);
+    check('even', owns);
+    if (hasStar) {
+      check('starMax', owns);
+      check('starSupport', [ownOf(found('total'))]);
+    }
+    seen.freeSlot += found('total').own.free.length;
+    seen.grandSupport += found('total').support.length === 2;
+    seen.normal += !grandQuest;
+    seen.forms += found('total').rows.some(r => r.stages?.[0] === 2);
+    seen.tightCost += paid(ownOf(found('total'))).length < team.length;
+    for (const id of ['starSupport', 'starMax', 'even']) seen[id] += Boolean(found(id)) && found(id) !== found('total');
   }
+  for (const [what, times] of Object.entries(seen)) assert.ok(times >= 10, `${what} came up only ${times} times`);
 });

@@ -139,6 +139,7 @@ test('numeric inputs', () => {
   const bond = value => run(defaultState(), { type: 'setFreeBond', value }).freeBond;
   for (const bad of ['', '  ', 'abc', -5, NaN, null, undefined, Infinity]) assert.deepEqual([bad, cost(bad), bond(bad)], [bad, 118, 3797]);
   assert.deepEqual([cost('113'), cost(99.9), cost(5000), bond('700'), bond(1e7)], [113, 99, 999, 700, 99999]);
+  assert.deepEqual([cost('１１３'), cost('0x10'), cost('1e2'), cost('0'), bond('0')], [113, 118, 118, 0, 3797]);
 });
 
 test('enabled CEs', () => {
