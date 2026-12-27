@@ -1,5 +1,5 @@
 {
-  "name": "fgo-bond-ce",
+  "name": "fgokizuke",
   "private": true,
   "type": "module",
   "engines": { "node": ">=20" },

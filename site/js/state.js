@@ -1,6 +1,6 @@
 import { FREE, KENSAN, groupOf } from './quests.js';
 
-const KEY = 'fgo-bond-ce:v1';
+const KEY = 'fgokizuke:v1';
 const SLOTS = 5;
 const FLAGS = ['grand', 'receives', 'bond15', 'star'];
 const LANGS = ['en', 'ja'];

@@ -16,7 +16,7 @@ const memory = (seed = {}) => ({
   getItem(k) { return this.items[k] ?? null; },
   setItem(k, v) { this.items[k] = v; },
 });
-const KEY = 'fgo-bond-ce:v1';
+const KEY = 'fgokizuke:v1';
 const riders = run(defaultState(), put(0, 30), put(1, 108), put(2, 24), put(3, 23), put(4, 27));
 
 test('quest list', () => {

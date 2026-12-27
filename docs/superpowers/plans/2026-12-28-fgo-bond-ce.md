@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Thư mục gốc dự án: `fgo-bond-ce`. Mọi đường dẫn bên dưới tính từ đây.
+- Thư mục gốc dự án: `fgokizuke`. Mọi đường dẫn bên dưới tính từ đây.
 - Không framework, không dependency npm, không bước build giao diện.
 - Giao diện có tiếng Anh (`en`) và tiếng Nhật (`ja`), đổi được bằng nút. Không có chữ tiếng Việt trên trang. Mọi chữ nằm trong `site/js/i18n.js`.
 - Dùng tốt ở màn hình rộng 360px.

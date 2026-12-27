@@ -28,6 +28,6 @@ test('local server', async t => {
   for (const path of ['/..%2fpackage.json', '/../package.json', '/..%5cpackage.json', '/nope.js', '/js', '/%']) {
     const res = await get(port, path);
     assert.ok([400, 403, 404].includes(res.status), `${path} → ${res.status}`);
-    assert.doesNotMatch(res.body, /fgo-bond-ce/);
+    assert.doesNotMatch(res.body, /fgokizuke/);
   }
 });

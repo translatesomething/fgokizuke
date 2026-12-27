@@ -213,7 +213,7 @@ Lựa chọn kỹ thuật [Đề xuất]:
 - HTML/CSS/JavaScript thuần, không framework, không bước build giao diện.
 - Script lọc dữ liệu và test chạy bằng Node (máy chủ tool đã có sẵn). Phần tính toán là một module riêng, dùng chung cho trang và test.
 - GitHub Pages để đăng, GitHub Actions để cập nhật hằng ngày. GitHub tắt lịch chạy của repo công khai không có hoạt động trong 60 ngày, nên file dữ liệu cần được commit khi có thay đổi.
-- Thư mục dự án: `fgo-bond-ce`.
+- Thư mục dự án: `fgokizuke`.
 
 Việc tạo repo và đăng lên GitHub cần tài khoản của chủ tool và chỉ làm khi được đồng ý. Trước đó mọi thứ chạy được trên máy.
 
