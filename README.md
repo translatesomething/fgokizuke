@@ -19,6 +19,16 @@ npm run data    # tải lại dữ liệu từ Atlas Academy (khoảng 92 MB) v�
 
 `npm run data` không ghi đè dữ liệu cũ nếu tải lỗi hoặc kết quả bất thường.
 
+## Đăng lên GitHub Pages
+
+1. Tạo repo trên GitHub rồi push nhánh `main` lên.
+2. Vào Settings → Pages → Source, chọn **GitHub Actions**.
+3. Vào tab Actions, chạy tay workflow "Update and deploy" một lần, hoặc push thêm một commit.
+
+Từ đó workflow tự tải dữ liệu lúc khoảng 04:00 giờ Việt Nam mỗi ngày, commit nếu có thay đổi rồi đăng lại trang. Ngày ghi trên trang là lần cuối dữ liệu thay đổi. Nếu tải lỗi, trang đang chạy vẫn giữ nguyên và GitHub gửi mail báo.
+
+GitHub tự tắt lịch chạy khi repo công khai không có hoạt động trong 60 ngày. Muốn bật lại: tab Actions → "Update and deploy" → **Enable workflow**.
+
 ## Khi dữ liệu Atlas sai
 
 Sửa trait của một servant trong `scripts/overrides.json`, rồi chạy lại `npm run data`. Khóa là số thứ tự servant, bên trong là dạng cần sửa (`*` cho mọi dạng) và id trait cần thêm hoặc bỏ:

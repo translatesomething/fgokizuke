@@ -177,3 +177,8 @@ export function checkRegression(oldData, newData) {
     .filter(([key]) => newData[key].length < oldData[key].length)
     .map(([key, word]) => `${word} dropped from ${oldData[key].length} to ${newData[key].length}`);
 }
+
+export function sameContent(a, b) {
+  const text = data => JSON.stringify({ ...data, generatedAt: null });
+  return text(a) === text(b);
+}

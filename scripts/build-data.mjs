@@ -1,11 +1,11 @@
-// Downloads the Atlas Academy JP exports and rewrites site/data/data.json.
+// Downloads the Atlas Academy JP exports and rewrites site/data/data.json when something changed.
 import { readFile, writeFile, rename, mkdir } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { transform, checkRegression } from './lib/transform.mjs';
+import { transform, checkRegression, sameContent } from './lib/transform.mjs';
 
-const BASE = 'https://api.atlasacademy.io/export/JP';
-const OUT = fileURLToPath(new URL('../site/data/data.json', import.meta.url));
+const BASE = process.env.ATLAS_BASE || 'https://api.atlasacademy.io/export/JP';
+const OUT = process.env.OUT_FILE || fileURLToPath(new URL('../site/data/data.json', import.meta.url));
 const OVERRIDES = new URL('./overrides.json', import.meta.url);
 
 async function download(name) {
@@ -30,12 +30,17 @@ try {
   const { data, warnings } = transform({
     servants, equips, servantsEn, equipsEn, overrides, now: Math.floor(Date.now() / 1000),
   });
-  const problems = checkRegression(await readOld(), data);
+  const old = await readOld();
+  const problems = checkRegression(old, data);
   if (problems.length) throw new Error(problems.join('; '));
 
-  await mkdir(dirname(OUT), { recursive: true });
-  await writeFile(`${OUT}.tmp`, JSON.stringify(data));
-  await rename(`${OUT}.tmp`, OUT);
+  if (sameContent(old, data)) {
+    console.log('No changes, file left as it is.');
+  } else {
+    await mkdir(dirname(OUT), { recursive: true });
+    await writeFile(`${OUT}.tmp`, JSON.stringify(data));
+    await rename(`${OUT}.tmp`, OUT);
+  }
 
   console.log(`${data.servants.length} servants, ${data.ces.length} CEs`);
   for (const ce of data.ces.filter(c => !c.all)) {

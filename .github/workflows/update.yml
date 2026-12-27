@@ -1,0 +1,52 @@
+name: Update and deploy
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 21 * * *' # 04:00 in Vietnam
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main # a queued run must start from the newest commit
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+      - run: node --test
+      - name: Update data
+        if: github.event_name != 'push'
+        run: npm run data
+      # A commit made here does not start this workflow again, so the deploy follows below.
+      - name: Commit changed data
+        if: github.event_name != 'push'
+        run: |
+          git add site/data/data.json
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'data: update from Atlas Academy'
+            git push
+          fi
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5
