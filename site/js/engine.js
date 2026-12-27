@@ -107,7 +107,19 @@ function reachable(items, width, { slots, free, budget }) {
     const key = String(state.gain);
     if (better(state, cheapest.get(key))) cheapest.set(key, state);
   }
-  return [...cheapest.values()];
+  return undominated([...cheapest.values()]);
+}
+
+// Drops a set when another gives every member at least as much for no more cost. All the ways
+// options are scored only ever improve with more gain, so a dropped set could not have won.
+function undominated(states) {
+  const sum = s => s.gain.reduce((a, g) => a + g, 0);
+  const sorted = states.map(s => ({ s, sum: sum(s) })).sort((a, b) => b.sum - a.sum).map(x => x.s);
+  const kept = [];
+  for (const state of sorted) {
+    if (!kept.some(k => k.cost <= state.cost && k.gain.every((g, i) => g >= state.gain[i]))) kept.push(state);
+  }
+  return kept;
 }
 
 // Unrounded bond of the chosen members, scaled by 100000 to stay an integer.
@@ -118,8 +130,16 @@ function rawBond(ctx, gain, include) {
     : sum, 0);
 }
 
+const starred = m => m.star && m.receives;
+const everyone = () => true;
+
 const SCORES = {
-  total: (ctx, gain) => [rawBond(ctx, gain, () => true)],
+  total: (ctx, gain) => [rawBond(ctx, gain, everyone)],
+  starMax: (ctx, gain) => [rawBond(ctx, gain, starred), rawBond(ctx, gain, everyone)],
+  even: (ctx, gain) => [
+    Math.min(...gain.filter((_, i) => ctx.members[i]?.receives)),
+    rawBond(ctx, gain, everyone),
+  ],
 };
 
 function ownOutcomes(ctx, forms) {
@@ -213,10 +233,69 @@ function toOption(ctx, id, found) {
   };
 }
 
+// Every support worth listing, given the CEs the team already wears. Supports that give every
+// servant the same percentages are the same advice, so only the first of them is kept.
+function supportRows(ctx, own, slots) {
+  const useful = ctx.supportPool
+    .filter(ce => ctx.members.some(m => m.receives && m.forms.some(f => applies(ce, f))))
+    .map(ce => ce.no).sort(byNumber);
+  const choices = slots === 2 && useful.length > 1
+    ? useful.flatMap((a, i) => useful.slice(i + 1).map(b => [a, b]))
+    : useful.map(a => [a]);
+  const distinct = new Map();
+  for (const support of choices) {
+    const rows = rowsFor(ctx, own, support);
+    const key = String(rows.map(r => r.pct));
+    if (!distinct.has(key)) distinct.set(key, { support, targetPct: null, total: totalOf(rows), rows });
+  }
+  return [...distinct.values()];
+}
+
+function rankFor(rows, target) {
+  const pctOf = row => (target === null ? null : row.rows.find(r => r.no === target).pct);
+  return rows.map(row => ({ ...row, targetPct: pctOf(row) }))
+    .sort((a, b) => b.targetPct - a.targetPct || b.total - a.total || compareLists(a.support, b.support));
+}
+
+export function supportTable(input, data, own, target, size = 5) {
+  const ctx = prepare(input, data);
+  const pairs = rankFor(supportRows(ctx, own, ctx.supportSlots), target).slice(0, size);
+  const single = ctx.supportSlots === 2 ? rankFor(supportRows(ctx, own, 1), target)[0] ?? null : null;
+  return { pairs, single };
+}
+
+export function bestSupportPerServant(input, data, own) {
+  const ctx = prepare(input, data);
+  const rows = supportRows(ctx, own, ctx.supportSlots);
+  return ctx.members.filter(m => m.receives).map(m => ({ no: m.no, row: rankFor(rows, m.no)[0] }));
+}
+
+// The best option's own CEs, with the support chosen for the starred servants instead.
+function starSupport(ctx, total) {
+  const starBond = row => row.rows.reduce((sum, r, i) => sum + (starred(ctx.members[i]) ? r.bond : 0), 0);
+  const [top] = supportRows(ctx, total.own, ctx.supportSlots)
+    .sort((a, b) => starBond(b) - starBond(a) || b.total - a.total || compareLists(a.support, b.support));
+  return { ...total, support: ctx.input.support.pinned || !top ? total.support : top.support };
+}
+
+const sameResult = (a, b) => a.cost === b.cost && a.rows.every((r, i) => r.pct === b.rows[i].pct && r.bond === b.rows[i].bond);
+
 export function solve(input, data) {
   const ctx = prepare(input, data);
   const error = errorOf(ctx);
   if (error) return { error, servantCost: ctx.servantCost, options: [] };
-  const best = search(ctx, ['total']);
-  return { error: null, servantCost: ctx.servantCost, options: [toOption(ctx, 'total', best.total)] };
+
+  const hasStar = ctx.members.some(starred);
+  const found = search(ctx, hasStar ? ['total', 'starMax', 'even'] : ['total', 'even']);
+  if (hasStar) found.starSupport = starSupport(ctx, found.total);
+
+  const options = [];
+  for (const id of ['total', 'starSupport', 'starMax', 'even']) {
+    if (!found[id]) continue;
+    const option = toOption(ctx, id, found[id]);
+    const same = options.find(o => sameResult(o, option));
+    if (same) same.ids.push(id);
+    else options.push(option);
+  }
+  return { error: null, servantCost: ctx.servantCost, options };
 }
