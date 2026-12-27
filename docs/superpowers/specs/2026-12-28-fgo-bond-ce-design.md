@@ -106,7 +106,7 @@ Quy tắc kèm theo:
 - Hết cost vẫn dùng được slot miễn phí. Đội 5 servant 5★ (cost 80, giới hạn 118) đeo được 3 CE ở free quest, 4 CE ở 冠位研鑽戦.
 - Không đưa điều kiện chọn Grand (Lv.100, skill 10/10/10) vào tool; người dùng tự đánh dấu.
 
-**Dạng ascension/costume:** 12 servant có bộ trait thay đổi theo dạng tới mức đổi CE khớp. Tool chọn dạng cho nhiều bond nhất ứng với từng bộ CE. Nếu bằng nhau, ưu tiên ascension trước costume. Khi dạng ảnh hưởng tới kết quả thì ghi rõ, ví dụ "để ascension 1". Tool coi như người dùng có đủ ascension và costume; có một công tắc chung "không dùng costume" cho người chưa mở. [Đề xuất]
+**Dạng ascension/costume:** 17 servant có bộ trait thay đổi theo dạng tới mức đổi CE khớp. Tool chọn dạng cho nhiều bond nhất ứng với từng bộ CE. Nếu bằng nhau, ưu tiên ascension trước costume. Khi dạng ảnh hưởng tới kết quả thì ghi rõ, ví dụ "để ascension 1". Tool coi như người dùng có đủ ascension và costume; có một công tắc chung "không dùng costume" cho người chưa mở. [Đề xuất]
 
 Tool phải cho kết quả tốt nhất thật, không phải gần đúng. Vì so sánh bằng giá trị chưa làm tròn nên các CE cộng độc lập với nhau. Với "Tổng cao nhất" và hai kiểu "Ưu tiên ★", khi đã cố định dạng của từng servant thì chỉ cần lấy những CE đóng góp nhiều nhất trong giới hạn slot và cost. "Chia đều" thì phải xét các tổ hợp CE; nhiều tổ hợp cho cùng bộ % nên gộp lại còn rất ít (đội Rider mẫu: 230 bộ của mình × 38 bộ support, các kiểu tính xong dưới 0,1 giây).
 

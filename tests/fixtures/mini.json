@@ -1,0 +1,537 @@
+{
+ "generatedAt": "2026-12-28T00:00:00.000Z",
+ "servants": [
+  {
+   "no": 2,
+   "name": "アルトリア・ペンドラゴン",
+   "nameEn": "Altria Pendragon",
+   "cls": "saber",
+   "classTrait": 100,
+   "rarity": 5,
+   "cost": 16,
+   "face": "https://static.atlasacademy.io/JP/Faces/f_1001000.png",
+   "forms": [
+    {
+     "kind": "base",
+     "stages": [],
+     "hits": [
+      2052,
+      2209,
+      2233,
+      2607
+     ]
+    }
+   ]
+  },
+  {
+   "no": 23,
+   "name": "メドゥーサ",
+   "nameEn": "Medusa",
+   "cls": "rider",
+   "classTrait": 103,
+   "rarity": 3,
+   "cost": 7,
+   "face": "https://static.atlasacademy.io/JP/Faces/f_4001000.png",
+   "forms": [
+    {
+     "kind": "base",
+     "stages": [],
+     "hits": [
+      2142,
+      2209,
+      2509
+     ]
+    }
+   ]
+  },
+  {
+   "no": 24,
+   "name": "ゲオルギウス",
+   "nameEn": "Georgios",
+   "cls": "rider",
+   "classTrait": 103,
+   "rarity": 2,
+   "cost": 4,
+   "face": "https://static.atlasacademy.io/JP/Faces/f_4006000.png",
+   "forms": [
+    {
+     "kind": "base",
+     "stages": [],
+     "hits": [
+      2052,
+      2142
+     ]
+    }
+   ]
+  },
+  {
+   "no": 27,
+   "name": "牛若丸",
+   "nameEn": "Ushiwakamaru",
+   "cls": "rider",
+   "classTrait": 103,
+   "rarity": 3,
+   "cost": 7,
+   "face": "https://static.atlasacademy.io/JP/Faces/f_4014000.png",
+   "forms": [
+    {
+     "kind": "base",
+     "stages": [],
+     "hits": [
+      2142,
+      2209,
+      2509
+     ]
+    }
+   ]
+  },
+  {
+   "no": 30,
+   "name": "マルタ",
+   "nameEn": "Martha",
+   "cls": "rider",
+   "classTrait": 103,
+   "rarity": 4,
+   "cost": 12,
+   "face": "https://static.atlasacademy.io/JP/Faces/f_4019000.png",
+   "forms": [
+    {
+     "kind": "base",
+     "stages": [],
+     "hits": [
+      2052,
+      2142,
+      2233
+     ]
+    }
+   ]
+  },
+  {
+   "no": 108,
+   "name": "イスカンダル",
+   "nameEn": "Iskandar",
+   "cls": "rider",
+   "classTrait": 103,
+   "rarity": 5,
+   "cost": 16,
+   "face": "https://static.atlasacademy.io/JP/Faces/f_4002000.png",
+   "forms": [
+    {
+     "kind": "base",
+     "stages": [],
+     "hits": [
+      2142,
+      2583
+     ]
+    }
+   ]
+  },
+  {
+   "no": 216,
+   "name": "ジャンヌ・ダルク",
+   "nameEn": "Jeanne d'Arc",
+   "cls": "archer",
+   "classTrait": 102,
+   "rarity": 5,
+   "cost": 16,
+   "face": "https://static.atlasacademy.io/JP/Faces/f_2032000.png",
+   "forms": [
+    {
+     "kind": "base",
+     "stages": [],
+     "hits": [
+      2233
+     ]
+    }
+   ]
+  },
+  {
+   "no": 385,
+   "name": "雨の魔女トネリコ",
+   "nameEn": "Aesc the Rain Witch",
+   "cls": "caster",
+   "classTrait": 104,
+   "rarity": 5,
+   "cost": 16,
+   "face": "https://static.atlasacademy.io/JP/Faces/f_5053000.png",
+   "forms": [
+    {
+     "kind": "ascension",
+     "stages": [
+      1
+     ],
+     "hits": [
+      2052,
+      2124,
+      2233
+     ]
+    },
+    {
+     "kind": "ascension",
+     "stages": [
+      2,
+      3
+     ],
+     "hits": [
+      2124,
+      2233
+     ]
+    }
+   ]
+  }
+ ],
+ "ces": [
+  {
+   "no": 330,
+   "name": "カルデア・ランチタイム",
+   "nameEn": "Chaldea Lunchtime",
+   "face": "https://static.atlasacademy.io/JP/Faces/f_94019700.png",
+   "cost": 12,
+   "group": "mana",
+   "all": true,
+   "own": 100,
+   "sup": 100,
+   "flat": 0,
+   "label": {
+    "en": "+10% · All",
+    "ja": "+10% · 全員"
+   }
+  },
+  {
+   "no": 910,
+   "name": "カルデア・ティータイム",
+   "nameEn": "Chaldea Teatime",
+   "face": "https://static.atlasacademy.io/JP/Faces/f_94035200.png",
+   "cost": 12,
+   "group": "mana",
+   "all": true,
+   "own": 50,
+   "sup": 150,
+   "flat": 0,
+   "label": {
+    "en": "+5% · All (support: +15%)",
+    "ja": "+5% · 全員 (サポート時 +15%)"
+   }
+  },
+  {
+   "no": 1080,
+   "name": "名探偵フォウムズ",
+   "nameEn": "Great Detective Foumes",
+   "face": "https://static.atlasacademy.io/JP/Faces/f_94039900.png",
+   "cost": 12,
+   "group": "mana",
+   "all": true,
+   "own": 50,
+   "sup": 50,
+   "flat": 0,
+   "label": {
+    "en": "+5% · All",
+    "ja": "+5% · 全員"
+   }
+  },
+  {
+   "no": 1121,
+   "name": "カルデア・ディナータイム",
+   "nameEn": "Chaldea Dinnertime",
+   "face": "https://static.atlasacademy.io/JP/Faces/f_94041800.png",
+   "cost": 12,
+   "group": "mana",
+   "all": true,
+   "own": 50,
+   "sup": 50,
+   "flat": 0,
+   "label": {
+    "en": "+5% · All",
+    "ja": "+5% · 全員"
+   }
+  },
+  {
+   "no": 1149,
+   "name": "グラン・カヴァッロ",
+   "nameEn": "Gran Cavallo",
+   "face": "https://static.atlasacademy.io/JP/Faces/f_94043600.png",
+   "cost": 12,
+   "group": "mana",
+   "all": true,
+   "own": 50,
+   "sup": 50,
+   "flat": 0,
+   "label": {
+    "en": "+5% · All",
+    "ja": "+5% · 全員"
+   }
+  },
+  {
+   "no": 1410,
+   "name": "雪花なき夜の先へ",
+   "nameEn": "To the Beyond, Bereft the Snowy Blossom",
+   "face": "https://static.atlasacademy.io/JP/Faces/f_94051700.png",
+   "cost": 12,
+   "group": "mana",
+   "all": true,
+   "own": 50,
+   "sup": 50,
+   "flat": 0,
+   "label": {
+    "en": "+5% · All",
+    "ja": "+5% · 全員"
+   }
+  },
+  {
+   "no": 1565,
+   "name": "狼のはなし",
+   "nameEn": "Story of a Wolf",
+   "face": "https://static.atlasacademy.io/JP/Faces/f_94060100.png",
+   "cost": 12,
+   "group": "mana",
+   "all": true,
+   "own": 25,
+   "sup": 25,
+   "flat": 0,
+   "label": {
+    "en": "+2.5% · All",
+    "ja": "+2.5% · 全員"
+   }
+  },
+  {
+   "no": 1605,
+   "name": "碧空に立つ",
+   "nameEn": "Standing beneath the Azure Sky",
+   "face": "https://static.atlasacademy.io/JP/Faces/f_94062000.png",
+   "cost": 12,
+   "group": "mana",
+   "all": true,
+   "own": 25,
+   "sup": 25,
+   "flat": 0,
+   "label": {
+    "en": "+2.5% · All",
+    "ja": "+2.5% · 全員"
+   }
+  },
+  {
+   "no": 1726,
+   "name": "ドリーム・クローゼット",
+   "nameEn": "Dream Closet",
+   "face": "https://static.atlasacademy.io/JP/Faces/f_94067400.png",
+   "cost": 12,
+   "group": "mana",
+   "all": true,
+   "own": 25,
+   "sup": 25,
+   "flat": 0,
+   "label": {
+    "en": "+2.5% · All",
+    "ja": "+2.5% · 全員"
+   }
+  },
+  {
+   "no": 1949,
+   "name": "ＮＦＦから愛をこめて",
+   "nameEn": "From NFF with Love",
+   "face": "https://static.atlasacademy.io/JP/Faces/f_94074800.png",
+   "cost": 12,
+   "group": "mana",
+   "all": false,
+   "own": 200,
+   "sup": 200,
+   "flat": 0,
+   "label": {
+    "en": "+20% · Animal Characteristics",
+    "ja": "+20% · ケモノ科"
+   }
+  },
+  {
+   "no": 2020,
+   "name": "カルデア・モーニング",
+   "nameEn": "Chaldea Morning",
+   "face": "https://static.atlasacademy.io/JP/Faces/f_94077400.png",
+   "cost": 12,
+   "group": "mana",
+   "all": false,
+   "own": 200,
+   "sup": 200,
+   "flat": 0,
+   "label": {
+    "en": "+20% · Living Human",
+    "ja": "+20% · 今を生きる人類"
+   }
+  },
+  {
+   "no": 2052,
+   "name": "レポートチェック",
+   "nameEn": "Checking Reports",
+   "face": "https://static.atlasacademy.io/JP/Faces/f_94078500.png",
+   "cost": 12,
+   "group": "mana",
+   "all": false,
+   "own": 200,
+   "sup": 200,
+   "flat": 0,
+   "label": {
+    "en": "+20% · Lawful + Good",
+    "ja": "+20% · 秩序 + 善"
+   }
+  },
+  {
+   "no": 2124,
+   "name": "手稿の翼",
+   "nameEn": "Manuscript's Wings",
+   "face": "https://static.atlasacademy.io/JP/Faces/f_94080600.png",
+   "cost": 12,
+   "group": "mana",
+   "all": false,
+   "own": 200,
+   "sup": 200,
+   "flat": 0,
+   "label": {
+    "en": "+20% · Caster",
+    "ja": "+20% · キャスター"
+   }
+  },
+  {
+   "no": 2142,
+   "name": "シークレット・ミッション",
+   "nameEn": "Secret Mission",
+   "face": "https://static.atlasacademy.io/JP/Faces/f_94082200.png",
+   "cost": 12,
+   "group": "mana",
+   "all": false,
+   "own": 200,
+   "sup": 200,
+   "flat": 0,
+   "label": {
+    "en": "+20% · Rider",
+    "ja": "+20% · ライダー"
+   }
+  },
+  {
+   "no": 2209,
+   "name": "至誠の一針",
+   "nameEn": "Needle of Sincerity",
+   "face": "https://static.atlasacademy.io/JP/Faces/f_94083900.png",
+   "cost": 12,
+   "group": "mana",
+   "all": false,
+   "own": 200,
+   "sup": 200,
+   "flat": 0,
+   "label": {
+    "en": "+20% · Has Costume",
+    "ja": "+20% · 霊衣を持つ者"
+   }
+  },
+  {
+   "no": 2233,
+   "name": "幸せな花嫁へ",
+   "nameEn": "Blessed Bride",
+   "face": "https://static.atlasacademy.io/JP/Faces/f_94085900.png",
+   "cost": 12,
+   "group": "mana",
+   "all": false,
+   "own": 200,
+   "sup": 200,
+   "flat": 0,
+   "label": {
+    "en": "+20% · Lawful + Female",
+    "ja": "+20% · 秩序 + 女性"
+   }
+  },
+  {
+   "no": 2437,
+   "name": "異星の神",
+   "nameEn": "Foreign God",
+   "face": "https://static.atlasacademy.io/JP/Faces/f_94088000.png",
+   "cost": 12,
+   "group": "mana",
+   "all": false,
+   "own": 200,
+   "sup": 200,
+   "flat": 0,
+   "label": {
+    "en": "+20% · Evil or Star",
+    "ja": "+20% · 悪 または 星"
+   }
+  },
+  {
+   "no": 2509,
+   "name": "カルデアの者",
+   "nameEn": "Those from Chaldea",
+   "face": "https://static.atlasacademy.io/JP/Faces/f_94089900.png",
+   "cost": 12,
+   "group": "mana",
+   "all": false,
+   "own": 200,
+   "sup": 200,
+   "flat": 0,
+   "label": {
+    "en": "+20% · Chaotic + 7 Knight Classes",
+    "ja": "+20% · 混沌 + 七騎士"
+   }
+  },
+  {
+   "no": 2583,
+   "name": "記憶の大図書館",
+   "nameEn": "記憶の大図書館",
+   "face": "https://static.atlasacademy.io/JP/Faces/f_94092100.png",
+   "cost": 12,
+   "group": "mana",
+   "all": false,
+   "own": 200,
+   "sup": 200,
+   "flat": 0,
+   "label": {
+    "en": "+20% · Neutral",
+    "ja": "+20% · 中立"
+   }
+  },
+  {
+   "no": 2607,
+   "name": "流転の剣聖",
+   "nameEn": "流転の剣聖",
+   "face": "https://static.atlasacademy.io/JP/Faces/f_94093200.png",
+   "cost": 12,
+   "group": "mana",
+   "all": false,
+   "own": 200,
+   "sup": 200,
+   "flat": 0,
+   "label": {
+    "en": "+20% · Saber",
+    "ja": "+20% · セイバー"
+   }
+  },
+  {
+   "no": 2701,
+   "name": "ガン・ディーラー",
+   "nameEn": "ガン・ディーラー",
+   "face": "https://static.atlasacademy.io/JP/Faces/f_94094900.png",
+   "cost": 12,
+   "group": "mana",
+   "all": false,
+   "own": 200,
+   "sup": 200,
+   "flat": 0,
+   "label": {
+    "en": "+20% · Assassin",
+    "ja": "+20% · アサシン"
+   }
+  },
+  {
+   "no": 2722,
+   "name": "容赦なく完全に",
+   "nameEn": "容赦なく完全に",
+   "face": "https://static.atlasacademy.io/JP/Faces/f_94097900.png",
+   "cost": 12,
+   "group": "mana",
+   "all": false,
+   "own": 200,
+   "sup": 200,
+   "flat": 0,
+   "label": {
+    "en": "+20% · Berserker",
+    "ja": "+20% · バーサーカー"
+   }
+  }
+ ]
+}
