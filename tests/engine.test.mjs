@@ -114,8 +114,26 @@ test('the costliest CE takes the free slot', () => {
   const data = { ...mini, ces: [...mini.ces, cheap] };
   // Room for one paid CE of cost 9 only.
   const o = best(riderTeam({ costCap: 46 + 9, enabledCes: [...MANA, 5000] }), data);
-  assert.deepEqual(o.own, { paid: [5000], free: [2142] });
+  assert.deepEqual(o.own, { paid: [5000], free: [2142], onGrand: 5000 });
   assert.equal(o.cost, 55);
+});
+
+test('the Grand wears what helps borrowers most, without changing the team', () => {
+  const o = best(riderTeam());
+  // A borrower brings Riders: +20% for every Rider first, then Teatime, which gives 15% on a support.
+  assert.deepEqual([o.own.free, o.own.onGrand], [[2142], 910]);
+  assert.deepEqual([ownOf(o), o.cost, o.total], [[330, 910, 2052, 2142, 2209, 2509], 106, 51306]);
+
+  // A +20% CE that few of the class can use is worth less to them than one for everybody.
+  const without = best(riderTeam({ enabledCes: MANA.filter(n => n !== 2142) }));
+  assert.equal(without.own.free[0], 910);
+
+  // But it always beats +10% for everybody: borrowers look for a support that fits their team.
+  const { free, onGrand } = best(riderTeam({ enabledCes: MANA.filter(n => n !== 2142 && n !== 910) })).own;
+  assert.deepEqual([free[0], onGrand].map(no => mini.ces.find(c => c.no === no).sup), [200, 200]);
+
+  assert.equal(best(riderTeam({ costCap: 46 })).own.onGrand, null);
+  assert.equal(best(riderTeam({ grandQuest: false })).own.onGrand, null);
 });
 
 test('costume forms count only when allowed', () => {

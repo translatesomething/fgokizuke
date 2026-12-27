@@ -23,8 +23,8 @@ function ceScope(ce, lang) {
 
 const ceAmount = (ce, side, lang) => (ce.flat ? t(lang, 'flatBond', { n: ce.flat }) : bonus(ce[side]));
 
-function ceCard(ce, side, lang) {
-  return `<li class="ce">${picture(ce, 'ce')}<span class="ce-text"><span class="ce-effect"><b>${ceAmount(ce, side, lang)}</b> ${esc(ceScope(ce, lang))}</span><span class="ce-name">${esc(ceName(ce, lang))}</span></span></li>`;
+function ceCard(ce, side, lang, note = '') {
+  return `<li class="ce">${picture(ce, 'ce')}<span class="ce-text"><span class="ce-effect"><b>${ceAmount(ce, side, lang)}</b> ${esc(ceScope(ce, lang))}</span><span class="ce-name">${esc(ceName(ce, lang))}</span>${note ? `<span class="ce-note">${note}</span>` : ''}</span></li>`;
 }
 
 // Several servants share a name, so within a team a repeated name also gets its class and number.
@@ -163,6 +163,21 @@ function ceGroup(part, title, nos, side, { state, data }, extra = '') {
   return `<section class="group group-${part}" data-part="${part}"><h3>${title}</h3>${extra}${list}</section>`;
 }
 
+// The two CEs on the user's own Grand, which other players also get when they borrow it.
+function grandGroup({ paid, free, onGrand }, vm) {
+  const { state, data } = vm;
+  const { lang } = state;
+  const name = esc(teamName(state.slots.find(s => s?.grand).no, state, data));
+  const slot = (label, no) => {
+    if (no === null) return '';
+    const ce = ceOf(data, no);
+    const note = ce.own === ce.sup ? '' : t(lang, 'forBorrowers', { pct: bonus(ce.sup) });
+    return `<div><h4>${t(lang, label)}</h4><ul class="ces">${ceCard(ce, 'own', lang, note)}</ul></div>`;
+  };
+  const rest = paid.filter(no => no !== onGrand);
+  return `<section class="group group-grand" data-part="grand"><h3>${t(lang, 'onGrand', { name })}</h3>${slot('freeSlot', free[0])}${slot('normalSlot', onGrand)}<p class="note">${t(lang, 'onGrandHint')}</p></section>${rest.length ? ceGroup('paid', t(lang, 'otherSlots'), rest, 'own', vm) : ''}`;
+}
+
 function stageHint(row, lang) {
   if (row.costumeOnly) return t(lang, 'costumeRequired');
   if (!row.stages) return '';
@@ -229,11 +244,11 @@ export function renderResult(vm) {
   const scale = Math.max(1, ...option.rows.map(r => r.pct));
   const clear = state.pinned === null ? ''
     : `<button type="button" class="quiet" data-action="pinSupport" data-ces="auto">${t(lang, 'clearSupport')}</button>`;
-  const free = option.own.free.length ? ceGroup('free', t(lang, 'freeSlot'), option.own.free, 'own', vm) : '';
+  const own = option.own.free.length ? grandGroup(option.own, vm) : ceGroup('paid', t(lang, 'paidSlots'), option.own.paid, 'own', vm);
   return `${tabs(result.options, option, lang)}
 <dl class="sums"><div><dt>${t(lang, 'totalBond')}</dt><dd class="sum-total">${number(option.total)}</dd></div><div><dt>${t(lang, 'costUsed')}</dt><dd>${option.cost}/${state.costCap}</dd></div></dl>
 ${bond15 ? `<p class="note">${t(lang, 'bond15Note', { pct: percent(bond15 * 250) })}</p>` : ''}
-<div class="groups">${ceGroup('paid', t(lang, 'paidSlots'), option.own.paid, 'own', vm)}${free}${ceGroup('support', t(lang, 'borrow'), option.support, 'sup', vm, `<p class="who-support">${supportWho(state, data)}</p>${clear}`)}</div>
+<div class="groups">${own}${ceGroup('support', t(lang, 'borrow'), option.support, 'sup', vm, `<p class="who-support">${supportWho(state, data)}</p>${clear}`)}</div>
 <ul class="bonds">${option.rows.map(row => bondRow(row, scale, vm)).join('')}</ul>
 ${supportSection(vm)}`;
 }

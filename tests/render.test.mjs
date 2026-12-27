@@ -54,17 +54,29 @@ test('names fall back to the Japanese name', () => {
 
 test('grand result shows totals, slots and each servant', () => {
   const html = renderResult(vm(riders));
-  has(html, '51,306', '106/118', '+110%', '+70%', '11,185', 'Highest total', 'Normal slots', 'Grand slot (0 cost)', 'Any Rider Grand');
-  assert.equal(count(section(html, 'paid'), '<img'), 5);
-  assert.equal(count(section(html, 'free'), '<img'), 1);
+  has(html, '51,306', '106/118', '+110%', '+70%', '11,185', 'Highest total', 'Any Rider Grand');
+  assert.equal(count(section(html, 'grand'), '<img'), 2);
+  assert.equal(count(section(html, 'paid'), '<img'), 4);
+  has(section(html, 'grand'), 'On your Grand: Martha', 'Grand slot (0 cost)', 'Secret Mission', 'Normal slot', 'Chaldea Teatime', 'borrow');
+  has(section(html, 'paid'), 'Other servants');
   assert.equal(count(section(html, 'support'), '<img'), 2);
   has(section(html, 'support'), 'Borrow a support wearing', '+15%', '+20%', 'Rider');
 });
 
+test('a Grand alone, or with no cost left, shows only the slots in use', () => {
+  const alone = renderResult(vm(teamOf([30])));
+  assert.equal(count(section(alone, 'grand'), '<img'), 2);
+  hasNot(alone, 'Other servants');
+  const noCost = renderResult(vm(run(riders, { type: 'setCostCap', value: 46 })));
+  assert.equal(count(section(noCost, 'grand'), '<img'), 1);
+  hasNot(noCost, 'Other servants', 'Normal slot');
+});
+
 test('own Teatime reads 5%, support Teatime 15%', () => {
   const html = renderResult(vm(riders));
-  has(section(html, 'paid') + section(html, 'free'), '+5%');
-  hasNot(section(html, 'paid') + section(html, 'free'), '<b>+15%</b>');
+  has(section(html, 'grand'), '<b>+5%</b>', '+15% for borrowers');
+  assert.equal(count(html, 'for borrowers'), 1);
+  hasNot(section(html, 'grand') + section(html, 'paid'), '<b>+15%</b>');
 });
 
 test('Japanese result has no leftover English', () => {
@@ -83,8 +95,8 @@ test('support table shows the target percentage and the team total', () => {
 
 test('normal quest result', () => {
   const html = renderResult(vm(mixed));
-  has(html, 'Use ascension 1', 'Also: Balanced', 'Any servant', '35,199');
-  hasNot(html, 'Grand slot');
+  has(html, 'Use ascension 1', 'Also: Balanced', 'Any servant', '35,199', 'Normal slots');
+  hasNot(html, 'Grand slot', 'On your Grand');
 });
 
 test('several usable ascensions read naturally', () => {

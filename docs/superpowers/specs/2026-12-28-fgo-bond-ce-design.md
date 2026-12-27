@@ -102,7 +102,8 @@ Vậy với mục đích của tool, một servant Grand có **2 slot dùng đư
 Quy tắc kèm theo:
 - CE của mình vẫn không được trùng trên toàn đội, kể cả giữa slot thường và slot miễn phí.
 - Hai CE của support Grand phải khác nhau, nhưng được trùng với CE của mình. Cả hai đều tính là support, nên Teatime được 15%.
-- Khi CE có cost khác nhau, đặt CE đắt nhất vào slot miễn phí.
+- Khi CE có cost khác nhau, slot miễn phí phải nhận một CE thuộc loại đắt nhất.
+- Ai đeo CE nào không làm đổi bond của đội. Vì vậy sau khi chọn xong bộ CE tốt nhất cho đội mình, 2 slot của Grand (slot miễn phí trước, rồi slot thường) nhận CE có ích nhất cho người mượn: % khi làm support × (1 + tỉ lệ servant cùng nhóm class được hưởng) / 2, để CE 20% luôn đứng trên CE 10%, và Teatime 15% chỉ thua CE 20% mà hơn nửa class được hưởng. [Chủ tool, 2026-12-28; cách đo là Đề xuất]
 - Hết cost vẫn dùng được slot miễn phí. Đội 5 servant 5★ (cost 80, giới hạn 118) đeo được 3 CE ở free quest, 4 CE ở 冠位研鑽戦.
 - Không đưa điều kiện chọn Grand (Lv.100, skill 10/10/10) vào tool; người dùng tự đánh dấu.
 

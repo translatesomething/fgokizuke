@@ -1,5 +1,6 @@
 // Bond calculations. Percentages are integers in thousandths (200 = 20%), so nothing here rounds
 // until a number is shown.
+import { groupOf } from './quests.js';
 
 const weightOf = (front, supportFront) => 100 + (front ? 20 : 0) + (supportFront ? 4 : 0);
 
@@ -28,13 +29,16 @@ function prepare(input, data) {
   });
   const servantCost = members.reduce((sum, m) => sum + m.servant.cost, 0);
   const grandSupport = input.grandQuest && input.support.grand;
+  const grand = input.grandQuest ? members.find(m => m.grand) : null;
   return {
     input,
     ces,
     members,
     servantCost,
     budget: input.costCap - servantCost,
-    freeSlots: input.grandQuest && members.some(m => m.grand) ? 1 : 0,
+    freeSlots: grand ? 1 : 0,
+    // Anyone borrowing the Grand brings servants it can be used with.
+    borrowers: grand ? data.servants.filter(s => groupOf(s.classTrait) === groupOf(grand.servant.classTrait)) : [],
     supportSlots: grandSupport ? 2 : 1,
     bonus: 250 * members.filter(m => m.bond15).length,
     ownPool: input.enabledCes.filter(no => ces.has(no)).map(no => ces.get(no)),
@@ -220,12 +224,30 @@ function rowsFor(ctx, ownNos, supportNos) {
 
 const totalOf = rows => rows.reduce((sum, r) => sum + r.bond, 0);
 
+// How much a CE on the Grand is worth to a player who borrows it: halfway between a team picked
+// without looking (only the share of the class it works for counts) and one that fits it fully.
+function shareValue(ctx, ce) {
+  const helped = ctx.borrowers.filter(s => s.forms.some(f => applies(ce, f))).length;
+  return (ce.sup + ce.flat * 1000 / ctx.input.base) * (1 + helped / ctx.borrowers.length) / 2;
+}
+
+// Who wears which CE makes no difference to the team, so the Grand gets the two that help borrowers
+// most. The free slot still has to take one of the costliest CEs, or the rest would cost more.
+function placeOwn(ctx, own) {
+  if (!ctx.freeSlots) return { paid: [...own].sort(byNumber), free: [], onGrand: null };
+  const cost = no => ctx.ces.get(no).cost;
+  const value = new Map(own.map(no => [no, shareValue(ctx, ctx.ces.get(no))]));
+  const best = list => [...list].sort((a, b) => value.get(b) - value.get(a) || a - b)[0] ?? null;
+  const free = best(own.filter(no => cost(no) === Math.max(...own.map(cost))));
+  const paid = own.filter(no => no !== free).sort(byNumber);
+  return { paid, free: free === null ? [] : [free], onGrand: best(paid) };
+}
+
 function toOption(ctx, id, found) {
-  const byCost = [...found.own].sort((a, b) => ctx.ces.get(b).cost - ctx.ces.get(a).cost || a - b);
   const rows = rowsFor(ctx, found.own, found.support);
   return {
     ids: [id],
-    own: { paid: byCost.slice(ctx.freeSlots).sort(byNumber), free: byCost.slice(0, ctx.freeSlots) },
+    own: placeOwn(ctx, found.own),
     support: found.support,
     cost: ctx.servantCost + found.cost,
     total: totalOf(rows),
