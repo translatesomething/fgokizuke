@@ -67,8 +67,18 @@ export function renderQuestBar(state) {
   return `${select('setQuest', t(lang, 'quest'), quests, state.questId)}${bond}${numberField('setCostCap', t(lang, 'costLimit'), state.costCap)}<button type="button" data-action="openCeList">${t(lang, 'ceListButton')}</button>`;
 }
 
-function flagButton(index, key, on, lang, label, help) {
-  return `<button type="button" class="flag flag-${key}" data-action="toggle" data-index="${index}" data-key="${key}" ${pressed(on)}${help ? ` title="${t(lang, help)}"` : ''}>${t(lang, label)}</button>`;
+// The buttons are short enough for a phone; the legend under the team says what they mean.
+const FLAGS = { grand: 'Grand', star: 'Star', receives: 'Cap', bond15: 'Bond15' };
+
+function flagButton(index, key, on, lang) {
+  const id = FLAGS[key];
+  return `<button type="button" class="flag flag-${key}" data-action="toggle" data-index="${index}" data-key="${key}" ${pressed(on)} aria-label="${t(lang, `flag${id}`)}" title="${t(lang, `flag${id}Help`)}">${t(lang, `short${id}`)}</button>`;
+}
+
+function legend(state) {
+  const { lang } = state;
+  const ids = Object.values(FLAGS).filter(id => id !== 'Grand' || state.questId !== FREE.id);
+  return `<dl class="legend">${ids.map(id => `<div><dt>${t(lang, `short${id}`)}</dt><dd>${t(lang, `flag${id}Help`)}</dd></div>`).join('')}</dl>`;
 }
 
 function servantCell(slot, index, state, data) {
@@ -81,10 +91,10 @@ function servantCell(slot, index, state, data) {
   const isKensan = state.questId !== FREE.id;
   const meta = t(lang, 'servantMeta', { class: className(servant.classTrait, lang), no: servant.no, cost: servant.cost });
   const flags = [
-    isKensan ? flagButton(index, 'grand', slot.grand, lang, 'flagGrand') : '',
-    flagButton(index, 'star', slot.star, lang, 'flagStar', 'flagStarHelp'),
-    flagButton(index, 'receives', !slot.receives, lang, 'flagCap', 'flagCapHelp'),
-    flagButton(index, 'bond15', slot.bond15, lang, 'flagBond15', 'flagBond15Help'),
+    isKensan ? flagButton(index, 'grand', slot.grand, lang) : '',
+    flagButton(index, 'star', slot.star, lang),
+    flagButton(index, 'receives', !slot.receives, lang),
+    flagButton(index, 'bond15', slot.bond15, lang),
   ].join('');
   return `<li class="cell${isKensan && slot.grand ? ' cell-grand' : ''}">
 <button type="button" class="who" data-action="openPicker" data-index="${index}" aria-label="${t(lang, 'changeServant', { name })}">${picture(servant, 'servant')}<span class="who-text"><span class="who-name">${name}</span><span class="who-meta">${meta}</span></span></button>
@@ -97,10 +107,10 @@ function supportCell(state) {
   const isKensan = state.questId !== FREE.id;
   const ces = pinned === null ? 'supportAuto' : pinned.length ? 'supportPinned' : 'supportNone';
   const grand = isKensan
-    ? `<button type="button" class="flag flag-grand" data-action="toggleSupportGrand" ${pressed(state.supportGrand)}>${t(lang, 'flagGrand')}</button>` : '';
+    ? `<button type="button" class="flag flag-grand" data-action="toggleSupportGrand" ${pressed(state.supportGrand)} aria-label="${t(lang, 'flagGrand')}">${t(lang, 'shortGrand')}</button>` : '';
   return `<li class="cell cell-support${isKensan && state.supportGrand ? ' cell-grand' : ''}"><p class="support-title">${t(lang, 'support')}</p>
 <button type="button" class="support-ces" data-action="openSupport" aria-label="${t(lang, 'supportCes')}">${t(lang, ces)}</button>
-<div class="flags">${grand}<button type="button" class="flag" data-action="toggleSupportFront">${t(lang, state.supportFront ? 'supportToBack' : 'supportToFront')}</button></div></li>`;
+<div class="flags">${grand}<button type="button" class="flag flag-move" data-action="toggleSupportFront">${t(lang, state.supportFront ? 'supportToBack' : 'supportToFront')}</button></div></li>`;
 }
 
 export function renderTeam(state, data) {
@@ -114,7 +124,7 @@ export function renderTeam(state, data) {
   const heading = group ? t(lang, 'teamOf', { class: className(group, lang) }) : t(lang, 'team');
   const row = (name, label, items) =>
     `<div class="row" data-part="${name}"><h3>${t(lang, label)}</h3><ul>${items.join('')}</ul></div>`;
-  return `<h2>${heading}</h2>${row('front', 'frontRow', front)}${row('back', 'backRow', back)}`;
+  return `<h2>${heading}</h2>${row('front', 'frontRow', front)}${row('back', 'backRow', back)}${legend(state)}`;
 }
 
 const message = text => `<p class="message" role="status">${text}</p>`;
@@ -189,7 +199,7 @@ function supportButton(row, targetNo, vm) {
   const target = targetNo === null ? '' :
     `<span class="pair-target">${esc(teamName(targetNo, state, data))} <b>${bonus(row.rows.find(r => r.no === targetNo).pct)}</b></span>`;
   const chosen = String(state.pinned) === String(row.support);
-  return `<button type="button" class="pair" data-action="pinSupport" data-ces="${row.support}" ${pressed(chosen)}><span class="pair-ces">${ces}</span>${target}<span class="pair-total"><b>${number(row.total)}</b> ${t(lang, 'bondUnit')}</span></button>`;
+  return `<button type="button" class="pair" data-action="pinSupport" data-ces="${row.support}" ${pressed(chosen)}><span class="pair-ces">${ces}</span><span class="pair-result">${target}<span class="pair-total"><b>${number(row.total)}</b> ${t(lang, 'bondUnit')}</span></span></button>`;
 }
 
 function supportSection(vm) {
@@ -221,8 +231,8 @@ export function renderResult(vm) {
   return `${tabs(result.options, option, lang)}
 <dl class="sums"><div><dt>${t(lang, 'totalBond')}</dt><dd class="sum-total">${number(option.total)}</dd></div><div><dt>${t(lang, 'costUsed')}</dt><dd>${option.cost}/${state.costCap}</dd></div></dl>
 ${bond15 ? `<p class="note">${t(lang, 'bond15Note', { pct: percent(bond15 * 250) })}</p>` : ''}
-<ul class="bonds">${option.rows.map(row => bondRow(row, scale, vm)).join('')}</ul>
 <div class="groups">${ceGroup('paid', t(lang, 'paidSlots'), option.own.paid, 'own', vm)}${free}${ceGroup('support', t(lang, 'borrow'), option.support, 'sup', vm, `<p class="who-support">${supportWho(state, data)}</p>${clear}`)}</div>
+<ul class="bonds">${option.rows.map(row => bondRow(row, scale, vm)).join('')}</ul>
 ${supportSection(vm)}`;
 }
 

@@ -30,7 +30,7 @@ function vm(state, { data = mini, activeId = 'total', target = null, showPerServ
 }
 const has = (html, ...texts) => texts.forEach(x => assert.ok(html.includes(x), `missing: ${x}`));
 const hasNot = (html, ...texts) => texts.forEach(x => assert.ok(!html.includes(x), `unexpected: ${x}`));
-const section = (html, name) => html.split(`data-part="${name}"`)[1]?.split('data-part="')[0] ?? '';
+const section = (html, name) => html.split(`data-part="${name}"`)[1]?.split(/data-part="|<\/section>/)[0] ?? '';
 const count = (html, text) => html.split(text).length - 1;
 
 test('both languages have the same keys and parameters', () => {
