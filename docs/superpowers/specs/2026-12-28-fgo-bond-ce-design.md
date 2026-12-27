@@ -117,9 +117,9 @@ Lấy tự động từ Atlas: mọi CE có hiệu ứng `servantFriendshipUp` v
 | Nhóm | Số lượng | Cost | Mặc định |
 |---|---|---|---|
 | `svtEquipManaExchange`: 13 CE 20%, Lunchtime 10%, Teatime 5/15%, bốn CE 5%, ba CE 2,5% | 22 | 12 | bật |
-| `svtEquipCampaign`: 英霊逢魔 (10% cho servant Fate/stay night), 英霊極点 (2%), 英霊肖像 (+50) | 38 | 9 / 9 / 5 | tắt |
+| `svtEquipCampaign`: 英霊逢魔 (10% cho servant Fate/stay night), 英霊極点 (2%), 英霊肖像 (+50) | 38 | 9 / 9 / 5 | bật [Chủ tool, 2026-12-28] |
 
-Có danh sách để người dùng tắt CE mình không có, hoặc bật nhóm campaign. Lựa chọn được nhớ lại. [Đề xuất]
+Nhóm campaign bật sẵn để tận dụng cost và slot còn thừa: thử 300 đội ngẫu nhiên thì 146 đội còn chỗ và cả 146 đều tăng bond. Có danh sách để người dùng tắt từng CE hoặc cả nhóm mà mình không có. Lựa chọn được nhớ lại. [Đề xuất]
 
 CE của support luôn được chọn từ toàn bộ nhóm `svtEquipManaExchange`, không phụ thuộc danh sách người dùng đã tắt, vì đó là CE của người khác. Người dùng cũng có thể chỉ định sẵn CE support đang đeo (hoặc "không có CE bond"); khi đó tool chỉ tìm CE của mình. [Đề xuất]
 

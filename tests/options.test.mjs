@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { solve, supportTable, bestSupportPerServant } from '../site/js/engine.js';
+import { defaultState, reduce, toInput } from '../site/js/state.js';
 import { mini, riderTeam, mixedTeam, member, ownOf, pcts } from './helpers.mjs';
 
 const star108 = (o = {}) => riderTeam({ members: { 108: { star: true } }, ...o });
@@ -107,6 +108,14 @@ test('supports are ranked on unrounded bond', () => {
   const other = riderTeam({ team: [3, 245, 465, 2, 402].map((no, i) => member(no, i < 2, { grand: i === 0 })) });
   const [total] = solve(other, data).options;
   assert.deepEqual(supportTable(other, data, ownOf(total), null).pairs[0].support, total.support);
+});
+
+test('by default, spare cost goes to small bond CEs', () => {
+  const data = JSON.parse(readFileSync(new URL('../site/data/data.json', import.meta.url), 'utf8'));
+  let state = reduce(defaultState(), { type: 'setQuest', questId: 'free' }, data);
+  [2, 216, 385, 30, 24].forEach((no, index) => { state = reduce(state, { type: 'putServant', index, no }, data); });
+  const [best] = solve(toInput(state, data), data).options;
+  assert.deepEqual([best.own.paid, best.cost, best.total], [[99, 330, 2052, 2142, 2233], 117, 35449]);
 });
 
 test('the largest case is fast', () => {

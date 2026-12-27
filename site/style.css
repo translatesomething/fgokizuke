@@ -134,7 +134,8 @@ footer { padding-block: 28px; color: var(--soft); font-size: .8125rem; }
 .bond-name { line-height: 1.3; overflow-wrap: anywhere; }
 .star { color: var(--grand); margin-left: 4px; }
 .hint { display: block; font-size: .8125rem; font-weight: 700; color: var(--ink); }
-.bond-pct { font-weight: 700; font-size: 1.125rem; }
+.bond-pct { font-weight: 700; font-size: 1.125rem; line-height: 1.25; text-align: right; }
+.bond-flat { display: block; font-size: .8125rem; color: var(--soft); }
 .bond-value { text-align: right; }
 .bond-capped .bond-value { grid-column: 3 / 5; color: var(--soft); }
 .bar { grid-column: 2 / 5; display: flex; height: 8px; border-radius: 2px; overflow: hidden; background: var(--sunken); }
@@ -176,6 +177,7 @@ dialog::backdrop { background: rgb(10 16 34 / .6); }
 .ce-toggle[aria-pressed="false"] .pic { filter: grayscale(1); opacity: .55; }
 .ce-toggle[aria-pressed="true"] { border-color: var(--own); box-shadow: inset 4px 0 var(--own); }
 dialog h3 { margin-top: 18px; }
+.list-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0 12px; }
 .costumes, .choices { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; font-size: .875rem; }
 .costumes .flag, .choices .flag { padding-inline: 12px; }
 

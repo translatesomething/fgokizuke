@@ -23,8 +23,7 @@ export function defaultState(browserLang) {
     supportFront: true,
     supportGrand: true,
     pinned: null,
-    disabledMana: [],
-    enabledCampaign: [],
+    disabledCes: [],
     allowCostume: true,
     lang: /^ja/i.test(browserLang ?? '') ? 'ja' : 'en',
   };
@@ -69,9 +68,15 @@ function toggleFlag(state, { index, key }) {
 }
 
 function toggleCe(state, no, data) {
-  if (cesIn(data, 'mana').includes(no)) return { ...state, disabledMana: toggleIn(state.disabledMana, no) };
-  if (cesIn(data, 'campaign').includes(no)) return { ...state, enabledCampaign: toggleIn(state.enabledCampaign, no) };
-  return state;
+  if (!data.ces.some(c => c.no === no)) return state;
+  return { ...state, disabledCes: toggleIn(state.disabledCes, no) };
+}
+
+function toggleCeGroup(state, group, data) {
+  const members = cesIn(data, group);
+  const others = state.disabledCes.filter(no => !members.includes(no));
+  const anyOn = members.some(no => !state.disabledCes.includes(no));
+  return { ...state, disabledCes: anyOn ? [...others, ...members].sort((a, b) => a - b) : others };
 }
 
 function apply(state, action, data) {
@@ -86,6 +91,7 @@ function apply(state, action, data) {
     case 'toggleSupportGrand': return { ...state, supportGrand: !state.supportGrand };
     case 'pinSupport': return { ...state, pinned: action.ces };
     case 'toggleCe': return toggleCe(state, action.no, data);
+    case 'toggleCeGroup': return toggleCeGroup(state, action.group, data);
     case 'toggleCostume': return { ...state, allowCostume: !state.allowCostume };
     case 'setLang': return LANGS.includes(action.lang) ? { ...state, lang: action.lang } : state;
     default: return state;
@@ -105,10 +111,7 @@ export function toInput(state, data) {
     costCap: state.costCap,
     grandQuest,
     team: state.slots.map((s, i) => s && { ...s, front: i < frontSlots }).filter(Boolean),
-    enabledCes: [
-      ...cesIn(data, 'mana').filter(no => !state.disabledMana.includes(no)),
-      ...cesIn(data, 'campaign').filter(no => state.enabledCampaign.includes(no)),
-    ],
+    enabledCes: data.ces.map(c => c.no).filter(no => !state.disabledCes.includes(no)),
     allowCostume: state.allowCostume,
     support: { front: state.supportFront, grand: grandQuest && state.supportGrand, pinned: state.pinned },
   };
@@ -158,7 +161,8 @@ export function load(storage, data, browserLang) {
   if (!saved || typeof saved !== 'object') return state;
 
   const flag = key => (typeof saved[key] === 'boolean' ? saved[key] : state[key]);
-  const known = (list, group) => (Array.isArray(list) ? cesIn(data, group).filter(no => list.includes(no)) : []);
+  // Earlier versions kept only the Mana Prism CEs that were turned off, under another name.
+  const disabled = saved.disabledCes ?? saved.disabledMana;
   const next = {
     questId: isQuest(saved.questId) ? saved.questId : state.questId,
     freeBond: readNumber(saved.freeBond, 1, MAX_BOND, state.freeBond),
@@ -167,8 +171,7 @@ export function load(storage, data, browserLang) {
     supportFront: flag('supportFront'),
     supportGrand: flag('supportGrand'),
     pinned: null,
-    disabledMana: known(saved.disabledMana, 'mana'),
-    enabledCampaign: known(saved.enabledCampaign, 'campaign'),
+    disabledCes: Array.isArray(disabled) ? data.ces.map(c => c.no).filter(no => disabled.includes(no)).sort((a, b) => a - b) : [],
     allowCostume: flag('allowCostume'),
     lang: LANGS.includes(saved.lang) ? saved.lang : state.lang,
   };

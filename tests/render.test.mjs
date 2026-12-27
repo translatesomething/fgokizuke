@@ -210,11 +210,21 @@ test('replacing the only servant is not limited to its class', () => {
   has(html, 'data-no="216"');
 });
 
+test('flat bond is shown next to the percentage', () => {
+  const portrait = { ...mini.ces[0], no: 99, cost: 5, group: 'campaign', all: true, own: 0, sup: 0, flat: 50, label: { en: '+50 pts · All', ja: '+50pt · 全員' } };
+  const data = { ...mini, ces: [portrait, ...mini.ces] };
+  const row = html => html.split('class="bonds"')[1].split('</li>')[0];
+  has(row(renderResult(vm(mixed, { data }))), '+50 bond');
+  has(row(renderResult(vm(run(mixed, { type: 'setLang', lang: 'ja' }), { data }))), '絆+50');
+  hasNot(row(renderResult(vm(mixed))), '+50');
+});
+
 test('CE list and support picker', () => {
   const list = renderCeList(run(riders, { type: 'toggleCe', no: 330 }), mini);
   assert.equal(count(list, 'data-action="toggleCe"'), 22);
   assert.equal(count(list, 'data-action="toggleCe" data-no="330" aria-pressed="false"'), 1);
-  has(list, 'data-action="toggleCostume"');
+  has(list, 'data-action="toggleCostume"', 'data-action="toggleCeGroup" data-group="mana"', 'Turn all off');
+  has(renderCeList(run(riders, { type: 'toggleCeGroup', group: 'mana' }), mini), 'Turn all on');
   const support = renderSupportPicker(run(riders, { type: 'pinSupport', ces: [330] }), mini);
   has(support, 'data-ces="330,2142"', 'data-ces=""');
   assert.equal(count(support, 'aria-pressed="true"'), 1);

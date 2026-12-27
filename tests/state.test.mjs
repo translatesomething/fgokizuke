@@ -46,7 +46,7 @@ test('defaults', () => {
   assert.deepEqual([s.questId, s.costCap, s.freeBond, s.supportFront, s.supportGrand, s.pinned], ['k7', 118, 3797, true, true, null]);
   const input = toInput(s, data);
   assert.deepEqual([input.base, input.grandQuest, input.support.grand, input.team], [4748, true, true, []]);
-  assert.deepEqual(input.enabledCes, MANA);
+  assert.deepEqual(input.enabledCes, [...MANA, 9000]);
 });
 
 test('language', () => {
@@ -144,10 +144,27 @@ test('numeric inputs', () => {
 
 test('enabled CEs', () => {
   const s = run(defaultState(), { type: 'toggleCe', no: 330 }, { type: 'toggleCe', no: 9000 });
-  assert.deepEqual(toInput(s, data).enabledCes, [...MANA.filter(n => n !== 330), 9000]);
-  assert.deepEqual(toInput(run(s, { type: 'toggleCe', no: 330 }, { type: 'toggleCe', no: 9000 }), data).enabledCes, MANA);
+  assert.deepEqual(toInput(s, data).enabledCes, MANA.filter(n => n !== 330));
+  assert.deepEqual(toInput(run(s, { type: 'toggleCe', no: 330 }, { type: 'toggleCe', no: 9000 }), data).enabledCes, [...MANA, 9000]);
   const later = { ...data, ces: [...data.ces, { ...mini.ces[0], no: 9001 }] };
   assert.equal(toInput(s, later).enabledCes.includes(9001), true);
+});
+
+test('a whole CE group can be turned off and on', () => {
+  const group = name => ({ type: 'toggleCeGroup', group: name });
+  const none = run(defaultState(), group('campaign'));
+  assert.deepEqual(toInput(none, data).enabledCes, MANA);
+  assert.deepEqual(toInput(run(none, group('campaign')), data).enabledCes, [...MANA, 9000]);
+  // Partly on counts as on, so the first press turns the rest off.
+  const partly = run(defaultState(), { type: 'toggleCe', no: 330 }, group('mana'));
+  assert.deepEqual(toInput(partly, data).enabledCes, [9000]);
+  assert.deepEqual(run(defaultState(), group('nope')), defaultState());
+});
+
+test('CEs turned off before the campaign group was on by default stay off', () => {
+  const old = { ...riders, disabledMana: [330], enabledCampaign: [] };
+  delete old.disabledCes;
+  assert.deepEqual(load(memory({ [KEY]: JSON.stringify(old) }), data).disabledCes, [330]);
 });
 
 test('pinned support', () => {
@@ -177,17 +194,17 @@ test('load drops unknown servants and CEs', () => {
   const slots = structuredClone(riders.slots);
   slots[0].no = 99999;
   slots[3].no = 108;
-  save({ ...riders, slots, pinned: [330, 77777], disabledMana: [330, 77777], enabledCampaign: [9000, 330] }, storage);
+  save({ ...riders, slots, pinned: [330, 77777], disabledCes: [330, 77777, 9000] }, storage);
   const s = load(storage, data);
   assert.deepEqual(nos(s), [null, 108, 24, null, 27]);
   assert.deepEqual(grands(s), [108]);
-  assert.deepEqual([s.pinned, s.disabledMana, s.enabledCampaign], [null, [330], [9000]]);
+  assert.deepEqual([s.pinned, s.disabledCes], [null, [330, 9000]]);
 });
 
 test('load falls back on bad storage', () => {
   const fresh = defaultState();
   for (const text of ['{oops', 'null', '5', '[]', '"x"']) assert.deepEqual(load(memory({ [KEY]: text }), data), fresh, text);
-  const wrong = { questId: 7, freeBond: 'x', costCap: {}, slots: 'abc', supportFront: 1, supportGrand: 'no', pinned: 'x', disabledMana: 5, enabledCampaign: {}, allowCostume: 0, lang: 3 };
+  const wrong = { questId: 7, freeBond: 'x', costCap: {}, slots: 'abc', supportFront: 1, supportGrand: 'no', pinned: 'x', disabledCes: 5, disabledMana: {}, allowCostume: 0, lang: 3 };
   assert.deepEqual(load(memory({ [KEY]: JSON.stringify(wrong) }), data), fresh);
   const oddSlots = { slots: [5, { no: '30' }, { no: 30, grand: 'yes', star: 1 }, null, null, { no: 2 }] };
   assert.deepEqual(load(memory({ [KEY]: JSON.stringify(oddSlots) }), data).slots,

@@ -180,13 +180,14 @@ function bondRow(row, scale, vm) {
   if (!slot.receives) {
     return `<li class="bond bond-capped"><div class="bond-head">${picture(servantOf(data, row.no), 'servant')}<span class="bond-name">${name}</span><span class="bond-value">${t(lang, 'flagCap')}</span></div></li>`;
   }
+  const flat = row.parts.reduce((sum, p) => sum + (p.flat ?? 0), 0);
   const bar = row.parts.map(p => `<i class="part-${p.from}" style="width:${(p.pct / scale * 100).toFixed(2)}%"></i>`).join('');
   const parts = row.parts.map(p => {
     const ce = ceOf(data, p.ce);
     return `<li>${picture(ce, 'ce')}<b>${ceAmount(ce, p.from === 'own' ? 'own' : 'sup', lang)}</b><span>${esc(ceName(ce, lang))}</span><span class="from from-${p.from}">${t(lang, p.from === 'own' ? 'ownPart' : 'supportPart')}</span></li>`;
   }).join('');
   const detail = open ? `<ul class="parts" data-parts="${row.no}">${parts || `<li>${t(lang, 'noBonus')}</li>`}</ul>` : '';
-  return `<li class="bond"><button type="button" class="bond-head" data-action="toggleParts" data-no="${row.no}" aria-expanded="${open}">${picture(servantOf(data, row.no), 'servant')}<span class="bond-name">${name}${star}${hint ? `<span class="hint">${hint}</span>` : ''}</span><span class="bond-pct">${bonus(row.pct)}</span><span class="bond-value">${number(row.bond)}</span><span class="bar" aria-hidden="true">${bar}</span></button>${detail}</li>`;
+  return `<li class="bond"><button type="button" class="bond-head" data-action="toggleParts" data-no="${row.no}" aria-expanded="${open}">${picture(servantOf(data, row.no), 'servant')}<span class="bond-name">${name}${star}${hint ? `<span class="hint">${hint}</span>` : ''}</span><span class="bond-pct">${bonus(row.pct)}${flat ? `<span class="bond-flat">${t(lang, 'flatBond', { n: flat })}</span>` : ''}</span><span class="bond-value">${number(row.bond)}</span><span class="bar" aria-hidden="true">${bar}</span></button>${detail}</li>`;
 }
 
 // `place` tells apart the same CEs listed in different spots (see `signature` in app.js).
@@ -289,8 +290,12 @@ const ceButton = (ce, side, attrs, lang) =>
 
 export function renderCeList(state, data) {
   const { lang } = state;
-  const on = ce => (ce.group === 'mana' ? !state.disabledMana.includes(ce.no) : state.enabledCampaign.includes(ce.no));
-  const list = (group, title) => `<h3>${t(lang, title)}</h3><ul class="ce-toggles">${data.ces.filter(c => c.group === group)
+  const on = ce => !state.disabledCes.includes(ce.no);
+  const switchAll = group => {
+    const anyOn = data.ces.some(c => c.group === group && on(c));
+    return `<button type="button" class="quiet" data-action="toggleCeGroup" data-group="${group}">${t(lang, anyOn ? 'turnAllOff' : 'turnAllOn')}</button>`;
+  };
+  const list = (group, title) => `<div class="list-head"><h3>${t(lang, title)}</h3>${switchAll(group)}</div><ul class="ce-toggles">${data.ces.filter(c => c.group === group)
     .map(ce => ceButton(ce, 'own', `data-action="toggleCe" data-no="${ce.no}" ${pressed(on(ce))}`, lang)).join('')}</ul>`;
   return `${dialogHead(t(lang, 'ceListTitle'), lang)}<p class="note">${t(lang, 'ceListHint')}</p>
 <p class="costumes"><button type="button" class="flag" data-action="toggleCostume" ${pressed(state.allowCostume)}>${t(lang, 'costumes')}</button> ${t(lang, 'costumesHint')}</p>
