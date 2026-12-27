@@ -105,7 +105,7 @@ function formsOf(servant, conditional, overrides, now) {
       raw.push({ kind, key, traits });
     }
   }
-  if (!raw.length) raw.push({ kind: 'base', key: '0', traits: servant.traits });
+  if (!raw.some(f => f.kind === 'ascension')) raw.unshift({ kind: 'base', key: '0', traits: servant.traits });
 
   const extra = (servant.traitAdd ?? []).filter(t =>
     !t.eventId && t.condType === 'none' && t.startedAt <= now && now < t.endedAt);

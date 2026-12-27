@@ -200,3 +200,11 @@ test('a form attribute override replaces the attribute trait of that form', () =
     { kind: 'ascension', stages: [3], hits: [] },
   ]);
 });
+
+test('a servant whose ascension lists are empty keeps a base form next to costumes', () => {
+  const s = servant({ traits: tr(300, 303), ...forms({ 0: [], 1: [] }, { 11: tr(300) }) });
+  assert.deepEqual(formsOf(s, [LAWFUL_GOOD]), [
+    { kind: 'base', stages: [], hits: [2052] },
+    { kind: 'costume', stages: [], hits: [] },
+  ]);
+});
